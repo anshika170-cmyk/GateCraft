@@ -101,12 +101,11 @@ After JSON import, `importData()` computes the maximum numeric suffix among all 
 
 ## Screenshots and deployment
 
-Capture the running app and add it to the repository, for example `screenshots/gatecraft-workspace.png`:
 
-```markdown
+
 ![alt text](image-2.png)
 ![alt text](image.png)
-```
+
 
 
 
