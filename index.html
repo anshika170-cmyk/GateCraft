@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>GateCraft Lite — Digital Logic Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-icon">G</span><span><b>GateCraft</b><small>DIGITAL LOGIC WORKBENCH</small></span></a>
+      <div class="top-actions">
+        <span class="save-status" id="saveStatus">● AUTO-SAVE READY</span>
+        <button class="btn btn-ghost" id="newBoardBtn">New board</button>
+        <button class="btn btn-ghost" id="exportBtn">↧ Export JSON</button>
+        <button class="btn btn-primary" id="importBtn">↥ Import JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <section class="side-section">
+          <div class="section-heading"><span>COMPONENTS</span><span class="hint">ADD TO BOARD</span></div>
+          <div class="component-list">
+            <button class="component-tool" data-type="AND"><span class="gate-symbol and-symbol">∧</span><span><b>AND Gate</b><small>Both inputs HIGH</small></span><kbd>A</kbd></button>
+            <button class="component-tool" data-type="OR"><span class="gate-symbol or-symbol">≥1</span><span><b>OR Gate</b><small>Any input HIGH</small></span><kbd>O</kbd></button>
+            <button class="component-tool" data-type="NOT"><span class="gate-symbol not-symbol">¬</span><span><b>NOT Gate</b><small>Inverts input</small></span><kbd>N</kbd></button>
+            <button class="component-tool" data-type="XOR"><span class="gate-symbol xor-symbol">⊕</span><span><b>XOR Gate</b><small>Inputs are different</small></span><kbd>X</kbd></button>
+            <button class="component-tool" data-type="TOGGLE"><span class="gate-symbol toggle-symbol">↯</span><span><b>Toggle Input</b><small>Click to switch 0 / 1</small></span><kbd>T</kbd></button>
+            <button class="component-tool" data-type="LED"><span class="gate-symbol led-symbol">●</span><span><b>LED Output</b><small>Displays signal state</small></span><kbd>L</kbd></button>
+          </div>
+        </section>
+        <section class="side-section presets">
+          <div class="section-heading"><span>QUICK PRESETS</span></div>
+          <button class="preset-btn" id="halfAdderBtn"><span class="preset-icon">＋</span><span><b>Half Adder</b><small>XOR + AND + 2 LEDs</small></span><span>→</span></button>
+          <button class="preset-btn" id="srLatchBtn"><span class="preset-icon">↔</span><span><b>SR-Latch</b><small>Cross-coupled NOR-style logic</small></span><span>→</span></button>
+        </section>
+        <section class="side-section instructions">
+          <div class="section-heading"><span>QUICK GUIDE</span></div>
+          <p><i class="step-num">01</i> Choose a component, then click an empty grid area.</p>
+          <p><i class="step-num">02</i> Click an output pin, then an input pin to wire.</p>
+          <p><i class="step-num">03</i> Drag components to move. Click a wire to remove it.</p>
+          <p><i class="step-num">04</i> Select a component and press <kbd>Delete</kbd> to remove it.</p>
+        </section>
+        <div class="sidebar-foot">GATECRAFT LITE <span>·</span> VANILLA JS</div>
+      </aside>
+
+      <section class="workspace">
+        <div class="workspace-head">
+          <div><h1>Circuit workspace</h1><p>Fixed-grid canvas <span>·</span> 40px snap <span>·</span> <b id="componentCount">0 components</b></p></div>
+          <div class="workspace-tools"><button class="btn btn-ghost btn-small" id="clearWiresBtn">Clear wires</button><button class="btn btn-danger btn-small" id="clearBoardBtn">Clear board</button></div>
+        </div>
+        <div class="board-wrap">
+          <div class="board-topline"><span><i class="online-dot"></i> LIVE BOARD</span><span>1200 × 760 <b>·</b> GRID 40</span></div>
+          <svg id="board" viewBox="0 0 1200 760" role="application" aria-label="Digital circuit board">
+            <defs>
+              <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1b2a40" stroke-width="1"/></pattern>
+              <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <rect width="1200" height="760" fill="#0a1220"/>
+            <rect width="1200" height="760" fill="url(#gridPattern)"/>
+            <g id="wireLayer"></g><g id="nodeLayer"></g>
+          </svg>
+          <div class="board-hint" id="boardHint">Select a component from the left to place it on the grid</div>
+        </div>
+        <div class="workspace-bottom">
+          <div class="legend"><span><i class="legend-dot low"></i> LOW (0)</span><span><i class="legend-dot high"></i> HIGH (1)</span><span><i class="legend-dot selected"></i> SELECTED</span></div>
+          <span id="wireStatus">No connection selected</span>
+        </div>
+      </section>
+
+      <aside class="inspector">
+        <section class="sim-card">
+          <div class="section-heading"><span>SIMULATION</span><span class="run-indicator" id="runIndicator">● PAUSED</span></div>
+          <div class="sim-buttons"><button class="btn btn-primary play-btn" id="playBtn">▶ Play</button><button class="btn btn-ghost" id="stepBtn">▸ Step</button><button class="btn btn-ghost" id="pauseBtn">Ⅱ Pause</button></div>
+          <label class="speed-label" for="speedRange"><span>TICK SPEED</span><b id="speedValue">4 ticks/s</b></label>
+          <input id="speedRange" type="range" min="1" max="20" value="4">
+          <div class="tick-readout"><span>TICK COUNT</span><strong id="tickCount">0</strong></div>
+        </section>
+        <section class="inspector-card">
+          <div class="section-heading"><span>INSPECTOR</span></div>
+          <div id="inspectorContent" class="inspector-empty"><span class="empty-icon">⌖</span><b>Nothing selected</b><small>Select a component on the board to inspect its pins and state.</small></div>
+        </section>
+        <section class="inspector-card graph-card">
+          <div class="section-heading"><span>BOARD SUMMARY</span></div>
+          <div class="summary-row"><span>Components</span><b id="summaryNodes">0</b></div>
+          <div class="summary-row"><span>Connections</span><b id="summaryWires">0</b></div>
+          <div class="summary-row"><span>Active signals</span><b id="summaryHigh">0</b></div>
+          <div class="summary-row"><span>Engine</span><b class="engine-label">DOUBLE BUFFERED</b></div>
+        </section>
+      </aside>
+    </main>
+    <footer class="footer"><span>GATECRAFT LITE <b>·</b> DIGITAL LOGIC SIMULATOR</span><span>FEEDBACK-SAFE TICK ENGINE <b>·</b> JSON PERSISTENCE</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

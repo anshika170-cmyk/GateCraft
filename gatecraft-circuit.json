@@ -1,0 +1,82 @@
+{
+  "app": "GateCraft Lite",
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "TOGGLE",
+      "x": 120,
+      "y": 200,
+      "value": 0
+    },
+    {
+      "id": "n2",
+      "type": "TOGGLE",
+      "x": 120,
+      "y": 440,
+      "value": 1
+    },
+    {
+      "id": "n3",
+      "type": "XOR",
+      "x": 400,
+      "y": 200,
+      "value": 0
+    },
+    {
+      "id": "n4",
+      "type": "AND",
+      "x": 400,
+      "y": 440,
+      "value": 0
+    },
+    {
+      "id": "n5",
+      "type": "LED",
+      "x": 720,
+      "y": 200,
+      "value": 0
+    },
+    {
+      "id": "n6",
+      "type": "LED",
+      "x": 720,
+      "y": 440,
+      "value": 0
+    }
+  ],
+  "wires": [
+    {
+      "id": "w7",
+      "from": "n1:out:0",
+      "to": "n3:in:0"
+    },
+    {
+      "id": "w8",
+      "from": "n2:out:0",
+      "to": "n3:in:1"
+    },
+    {
+      "id": "w9",
+      "from": "n1:out:0",
+      "to": "n4:in:0"
+    },
+    {
+      "id": "w10",
+      "from": "n2:out:0",
+      "to": "n4:in:1"
+    },
+    {
+      "id": "w11",
+      "from": "n3:out:0",
+      "to": "n5:in:0"
+    },
+    {
+      "id": "w12",
+      "from": "n4:out:0",
+      "to": "n6:in:0"
+    }
+  ],
+  "nextId": 13,
+  "tick": 21
+}
